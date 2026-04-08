@@ -12,23 +12,36 @@ export default function Login() {
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
-    try {
-      const form = new FormData()
-      form.append('username', email)
-      form.append('password', password)
-      const res = await api.post('/api/auth/login', form)
-      login(res.data.access_token, res.data.role, res.data.name)
-      const role = res.data.role
-      navigate(role === 'admin' ? '/admin' : role === 'trainer' ? '/trainer' : '/member')
-    } catch {
-      setError('Invalid email or password')
-    } finally {
-      setLoading(false)
-    }
+  e.preventDefault()
+
+  setLoading(true)
+  setError('')
+
+  try {
+
+    const res = await api.post('/api/auth/login', {
+      email: email,
+      password: password
+    })
+
+    login(res.data.access_token, res.data.role, res.data.name)
+
+    const role = res.data.role
+
+    navigate(
+      role === 'admin'
+        ? '/admin'
+        : role === 'trainer'
+        ? '/trainer'
+        : '/member'
+    )
+
+  } catch (error) {
+    setError(error.response?.data?.detail || 'Invalid email or password')
+  } finally {
+    setLoading(false)
   }
+}
 
   return (
     <div className="min-h-screen bg-gray-950 flex items-center justify-center">

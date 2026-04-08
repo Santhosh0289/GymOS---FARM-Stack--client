@@ -6,10 +6,30 @@ export default function MemberDashboard() {
   const { user } = useAuth()
   const [subscription, setSubscription] = useState(null)
   const [workouts, setWorkouts] = useState([])
+  const [memberships, setMemberships] = useState([])
+  const [message, setMessage] = useState('');
+
+  const subscribe = async (membershipId) => {
+    try {
+      const res = await api.post(`/api/memberships/${membershipId}/subscribe`)
+      setMessage(res.data.message)
+
+      // reload subscription
+      const sub = await api.get('/api/memberships/my-subscription')
+      setSubscription(sub.data)
+
+    } catch (err) {
+      setMessage(err.response?.data?.detail || "Subscription failed")
+    }
+  }
+
 
   useEffect(() => {
     api.get('/api/memberships/my-subscription').then(r => setSubscription(r.data)).catch(() => {})
     api.get('/api/workouts/').then(r => setWorkouts(r.data)).catch(() => {})
+    api.get('/api/memberships/')
+    .then(r => setMemberships(r.data))
+    .catch(() => {})
   }, [])
 
   const daysLeft = subscription
@@ -63,6 +83,54 @@ export default function MemberDashboard() {
           </div>
         )}
       </div>
+      <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800 mt-8">
+  <h2 className="text-lg font-bold text-white mb-4">
+    Available Membership Plans
+  </h2>
+
+  {memberships.length === 0 ? (
+    <p className="text-gray-500">No membership plans available</p>
+  ) : (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {memberships.map(plan => (
+        <div
+          key={plan._id}
+          className="bg-gray-800 rounded-xl p-4 border border-gray-700"
+        >
+          <h3 className="text-white font-bold text-lg">
+            {plan.name}
+          </h3>
+
+          <p className="text-gray-400 text-sm mt-1">
+            {plan.duration_days} days
+          </p>
+
+          <p className="text-orange-400 font-bold text-xl mt-2">
+            ₹{plan.price}
+          </p>
+<button
+  disabled={subscription}
+  onClick={() => subscribe(plan._id)}
+  className={`mt-3 w-full py-2 rounded-lg text-white ${
+    subscription
+      ? "bg-gray-700 cursor-not-allowed"
+      : "bg-orange-500 hover:bg-orange-400"
+  }`}
+>
+  {subscription ? "Already Subscribed" : "Subscribe"}
+</button>
+
+    {message && (
+  <div className="mb-4 mt-4 bg-green-500/10 border border-green-500/30 text-green-400 text-sm rounded-lg p-3">
+    {message}
+  </div>
+)}
+        </div>
+        
+      ))}
+    </div>
+  )}
+</div>
     </div>
   )
 }
