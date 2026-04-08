@@ -14,15 +14,48 @@ export default function Register() {
   const [success, setSuccess] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   const navigate = useNavigate()
+  const [errors, setErrors] = useState({})
 
   const handleRoleChange = (role) => {
     setForm({ ...form, role, invite_code: '' })
     setShowInvite(role === 'admin')
   }
 
+  const validate = () => {
+  const newErrors = {}
+
+  if (!form.name.trim()) {
+    newErrors.name = "Name is required"
+  } else if (form.name.length < 3) {
+    newErrors.name = "Name must be at least 3 characters"
+  }
+
+  if (!form.email) {
+    newErrors.email = "Email is required"
+  } else if (!/\S+@\S+\.\S+/.test(form.email)) {
+    newErrors.email = "Invalid email address"
+  }
+
+  if (!form.password) {
+    newErrors.password = "Password is required"
+  } else if (form.password.length < 8) {
+    newErrors.password = "Password must be at least 8 characters"
+  }
+
+  if (form.role === "admin" && !form.invite_code) {
+    newErrors.invite_code = "Invite code is required for admin"
+  }
+
+  setErrors(newErrors)
+
+  return Object.keys(newErrors).length === 0
+}
+
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (!validate()) return
     setError('')
+    
     try {
       const payload = {
         name: form.name,
@@ -78,6 +111,9 @@ export default function Register() {
                 onChange={e => setForm({ ...form, name: e.target.value })}
                 className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-orange-500"
               />
+              {errors.name && (
+  <p className="text-red-400 text-xs mt-1">{errors.name}</p>
+)}
             </div>
 
             {/* Email */}
@@ -88,6 +124,9 @@ export default function Register() {
                 onChange={e => setForm({ ...form, email: e.target.value })}
                 className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-orange-500"
               />
+              {errors.email && (
+  <p className="text-red-400 text-xs mt-1">{errors.email}</p>
+)}
             </div>
 
             {/* Password */}
@@ -98,6 +137,9 @@ export default function Register() {
                 onChange={e => setForm({ ...form, password: e.target.value })}
                 className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-orange-500"
               />
+              {errors.invite_code && (
+  <p className="text-red-400 text-xs mt-1">{errors.invite_code}</p>
+)}
             </div>
 
             {/* Role selector */}
